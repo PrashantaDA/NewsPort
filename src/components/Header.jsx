@@ -52,7 +52,7 @@ const Header = ({ onSelectTopic, onSearch }) => {
 
 				{/* Search */}
 				<div className="container max-w-screen-xl mx-auto py-3 flex justify-center">
-					<Search onSearch={onSearch} />
+					<Search onSearch={onSearch} onClear={() => onSelectTopic("general")} />
 				</div>
 			</motion.div>
 		</motion.header>

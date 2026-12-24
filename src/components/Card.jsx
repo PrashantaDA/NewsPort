@@ -1,9 +1,17 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
+import { FiBookmark, FiShare2, FiArrowUpRight } from "react-icons/fi";
 
 const Card = ({ article, isHero = false }) => {
 	const { title, urlToImage, url, source, publishedAt, description } = article;
 	const [imgError, setImgError] = useState(false);
+	const [saved, setSaved] = useState(() => {
+		try {
+			return JSON.parse(localStorage.getItem("newsport-saved") || "[]").includes(url);
+		} catch {
+			return false;
+		}
+	});
 
 	if (!title || title === "[Removed]") return null;
 
@@ -17,11 +25,33 @@ const Card = ({ article, isHero = false }) => {
 
 	const imageUrl = urlToImage && !imgError ? urlToImage : null;
 
+	const toggleSaved = () => {
+		try {
+			const savedItems = JSON.parse(localStorage.getItem("newsport-saved") || "[]");
+			const next = savedItems.includes(url)
+				? savedItems.filter((item) => item !== url)
+				: [...savedItems, url];
+			localStorage.setItem("newsport-saved", JSON.stringify(next));
+			setSaved(next.includes(url));
+		} catch {
+			setSaved((current) => !current);
+		}
+	};
+
+	const shareArticle = async () => {
+		const shareData = { title, text: description || title, url };
+		if (navigator.share) {
+			await navigator.share(shareData).catch(() => {});
+		} else {
+			await navigator.clipboard?.writeText(url);
+		}
+	};
+
 	return (
 		<motion.article
 			whileHover={{ y: -2, boxShadow: "0 12px 36px rgba(0,0,0,0.35)" }}
 			transition={{ duration: 0.2, ease: "easeOut" }}
-			className="overflow-hidden flex flex-col h-full group"
+			className="story-card overflow-hidden flex flex-col h-full group"
 			style={{
 				minHeight: isHero ? "400px" : "320px",
 				borderRadius: "14px",
@@ -91,6 +121,38 @@ const Card = ({ article, isHero = false }) => {
 						{source.name}
 					</span>
 				)}
+				<div className="absolute top-3 right-3 flex gap-2">
+					<button
+						type="button"
+						onClick={toggleSaved}
+						aria-label={saved ? "Remove from saved stories" : "Save story"}
+						title={saved ? "Remove from saved stories" : "Save story"}
+						className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+						style={{
+							background: saved ? "var(--accent-teal)" : "rgba(0,0,0,0.45)",
+							border: "1px solid rgba(255,255,255,0.14)",
+							color: saved ? "#08110f" : "rgba(255,255,255,0.85)",
+							backdropFilter: "blur(8px)",
+						}}
+					>
+						<FiBookmark size={14} fill={saved ? "currentColor" : "none"} />
+					</button>
+					<button
+						type="button"
+						onClick={shareArticle}
+						aria-label="Share story"
+						title="Share story"
+						className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+						style={{
+							background: "rgba(0,0,0,0.45)",
+							border: "1px solid rgba(255,255,255,0.14)",
+							color: "rgba(255,255,255,0.85)",
+							backdropFilter: "blur(8px)",
+						}}
+					>
+						<FiShare2 size={14} />
+					</button>
+				</div>
 			</div>
 
 			{/* Content */}
@@ -142,15 +204,7 @@ const Card = ({ article, isHero = false }) => {
 						}}
 					>
 						Read more
-						<svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-							<path
-								d="M1.5 8.5 8.5 1.5M8.5 1.5H3.5M8.5 1.5V6.5"
-								stroke="currentColor"
-								strokeWidth="1.5"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-						</svg>
+						<FiArrowUpRight size={12} />
 					</a>
 				</div>
 			</div>

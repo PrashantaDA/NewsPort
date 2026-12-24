@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const Search = ({ onSearch }) => {
+const Search = ({ onSearch, onClear }) => {
 	const [query, setQuery] = useState("");
 	const [focused, setFocused] = useState(false);
 
@@ -11,7 +11,7 @@ const Search = ({ onSearch }) => {
 
 	const handleClear = () => {
 		setQuery("");
-		onSearch("general");
+		onClear ? onClear() : onSearch("general");
 	};
 
 	return (

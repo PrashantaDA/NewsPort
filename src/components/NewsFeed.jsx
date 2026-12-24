@@ -16,6 +16,55 @@ const itemVariants = {
 	show:   { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
+const previewStories = [
+	{
+		title: "Technology leaders race to shape the next era of intelligent devices",
+		description: "A new wave of connected products is changing how people work, create, and communicate.",
+		urlToImage: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85",
+		source: { name: "The Daily Circuit" },
+	},
+	{
+		title: "Global markets find a steadier rhythm as investors look ahead",
+		description: "Fresh signals across major economies are reshaping the outlook for the year ahead.",
+		urlToImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1000&q=85",
+		source: { name: "Market Brief" },
+	},
+	{
+		title: "A bold new chapter begins for urban public spaces",
+		description: "Cities are reimagining parks, stations, and waterfronts around people and local communities.",
+		urlToImage: "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1000&q=85",
+		source: { name: "City Journal" },
+	},
+	{
+		title: "Scientists map a clearer path toward cleaner energy",
+		description: "Long-duration storage and next-generation grids move closer to practical deployment.",
+		urlToImage: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1000&q=85",
+		source: { name: "Science Today" },
+	},
+	{
+		title: "Independent filmmakers redefine the modern movie experience",
+		description: "Bold storytelling and intimate screenings are bringing audiences back to the big screen.",
+		urlToImage: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1000&q=85",
+		source: { name: "Frame" },
+	},
+	{
+		title: "The health habits that make a lasting difference",
+		description: "Researchers highlight small daily choices that can create meaningful long-term benefits.",
+		urlToImage: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1000&q=85",
+		source: { name: "Wellbeing" },
+	},
+];
+
+const createPreviewArticles = (topic, isSearch) => {
+	const label = isSearch ? topic : topic || "general";
+	return previewStories.map((story, index) => ({
+		...story,
+		title: index === 0 && isSearch ? `Latest updates about ${label}` : story.title,
+		url: `https://news.google.com/search?q=${encodeURIComponent(label || "technology")}`,
+		publishedAt: new Date(Date.now() - index * 47 * 60 * 1000).toISOString(),
+	}));
+};
+
 const NewsFeed = ({ selectedTopic, isSearch }) => {
 	const API_KEY = import.meta.env.VITE_NEWSAPI_KEY;
 	const [articles, setArticles] = useState([]);
@@ -23,6 +72,7 @@ const NewsFeed = ({ selectedTopic, isSearch }) => {
 	const [totalResults, setTotalResults] = useState(0);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState(null);
+	const [isPreview, setIsPreview] = useState(false);
 
 	const pageSize = 12;
 	const totalPages = Math.min(Math.ceil(totalResults / pageSize), 10); // NewsAPI caps at 100 results
@@ -30,7 +80,9 @@ const NewsFeed = ({ selectedTopic, isSearch }) => {
 	const fetchArticles = async () => {
 		setLoading(true);
 		setError(null);
+		setIsPreview(false);
 		try {
+			if (!API_KEY) throw new Error("NewsAPI key is not configured");
 			const topic = selectedTopic || "general";
 			const endpoint = isSearch
 				? `https://newsapi.org/v2/everything?q=${encodeURIComponent(topic)}&language=en&sortBy=publishedAt&pageSize=${pageSize}&page=${page}&apiKey=${API_KEY}`
@@ -46,14 +98,17 @@ const NewsFeed = ({ selectedTopic, isSearch }) => {
 			setTotalResults(response.data.totalResults || 0);
 		} catch (err) {
 			console.error("Failed to fetch articles:", err);
-			setError("Unable to load articles. Please try again.");
+			const previewArticles = createPreviewArticles(selectedTopic, isSearch);
+			setArticles(previewArticles);
+			setTotalResults(previewArticles.length);
+			setIsPreview(true);
 		}
 		setLoading(false);
 	};
 
 	useEffect(() => {
 		fetchArticles();
-	}, [selectedTopic, page]);
+	}, [selectedTopic, isSearch, page]);
 
 	useEffect(() => {
 		setPage(1);
@@ -96,6 +151,21 @@ const NewsFeed = ({ selectedTopic, isSearch }) => {
 
 	return (
 		<div className="container max-w-screen-xl mx-auto px-4 py-8">
+			{isPreview && (
+				<div
+					className="mb-5 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm"
+					style={{
+						background: "rgba(251,191,36,0.08)",
+						border: "1px solid rgba(251,191,36,0.16)",
+						color: "var(--text-secondary)",
+					}}
+				>
+					<span><strong style={{ color: "var(--accent-amber)" }}>Preview edition</strong> — live API data is not currently available.</span>
+					<button type="button" onClick={fetchArticles} className="whitespace-nowrap font-semibold" style={{ color: "var(--accent-amber)" }}>
+						Try again
+					</button>
+				</div>
+			)}
 			<AnimatePresence mode="wait">
 				<motion.div
 					key={`${selectedTopic}-${page}`}

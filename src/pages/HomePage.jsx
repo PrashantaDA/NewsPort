@@ -27,6 +27,32 @@ const HomePage = () => {
 		<div style={{ minHeight: "100vh", background: "var(--bg-primary)" }}>
 			<Header onSearch={handleSearch} onSelectTopic={handleSelectTopic} />
 
+			<div
+				className="overflow-hidden border-b"
+				style={{
+					borderColor: "var(--border-subtle)",
+					background: "rgba(255,255,255,0.018)",
+				}}
+			>
+				<div className="container max-w-screen-xl mx-auto h-9 flex items-center overflow-hidden">
+					<span
+						className="z-10 mr-4 shrink-0 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]"
+						style={{ background: "var(--accent-teal)", color: "#08110f" }}
+					>
+						Trending
+					</span>
+					<div className="ticker-track flex items-center gap-10 text-xs" style={{ color: "var(--text-secondary)" }}>
+						{["Technology reshapes the way we work", "Markets move toward a new quarter", "Global communities share fresh ideas", "Science opens a cleaner path forward",
+						  "Technology reshapes the way we work", "Markets move toward a new quarter", "Global communities share fresh ideas", "Science opens a cleaner path forward"].map((item, index) => (
+							<div key={`${item}-${index}`} className="flex items-center gap-10 whitespace-nowrap">
+								<span>{item}</span>
+								<span style={{ color: "var(--accent-teal)" }}>◆</span>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+
 			{/* Section title */}
 			<div className="container max-w-screen-xl mx-auto px-4 pt-10 pb-2">
 				<motion.div
